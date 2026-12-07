@@ -33,30 +33,31 @@ Tonefin is a small music player for Windows that plays music from a Jellyfin ser
 
 ### How reporting stays reliable
 
-Reporting runs in the app's main process, which is never throttled when the window is minimised.
+Tonefin is a Tauri app (Rust + Microsoft Edge WebView2, about 6 MB). Its page is never throttled, so reporting keeps running when the window is minimised.
 
 - `POST /Sessions/Playing` when a track starts, `/Sessions/Playing/Progress` every 10 seconds and immediately on pause, resume, seek and volume changes, and `/Sessions/Playing/Stopped` when a track ends, is skipped or the app closes
 - A report that fails is retried on the next tick. Stop reports that could not be delivered are queued and sent in order before anything else.
-- After sleep, screen unlock or the network coming back, the app reports right away. If nothing got through for more than 4 minutes (Jellyfin drops idle sessions after about 5), playback is announced again with a fresh `Playing`.
+- After sleep or the network coming back, the app reports right away. If nothing got through for more than 4 minutes (Jellyfin drops idle sessions after about 5), playback is announced again with a fresh `Playing`.
 - If the audio stream breaks, it is restarted from the same position
 - The sidebar shows whether reporting works ("Rapporterer til Jellyfin") or not ("Jellyfin svarer ikke – prøver igen"). "Vis log" opens a log file.
 
 ### Running
 
-Download `Tonefin-<version>-portable.exe` and start it. It isn't code-signed, so Windows SmartScreen may ask you to confirm the first time (**More info → Run anyway**). Settings, the login and the log are stored in a `Tonefin-data` folder next to the exe, so the whole app can be moved or deleted as one folder. If that folder can't be written to (for example under Program Files), `%APPDATA%\Tonefin` is used instead.
+Download `Tonefin-<version>-portable.exe` and start it. It isn't code-signed, so Windows SmartScreen may ask you to confirm the first time (**More info → Run anyway**). It needs Microsoft Edge WebView2, which is part of Windows 11. Settings, the log and the player's cache are stored in a `Tonefin-data` folder next to the exe, so the whole app can be moved or deleted as one folder; the login is kept in Windows Credential Manager. If that folder can't be written to (for example under Program Files), `%APPDATA%\Tonefin` is used instead.
 
 ### Development
 
-Requires Node.js 20 or newer.
+Requires Node.js 20 or newer, Rust (`rustup`) and Visual Studio Build Tools with C++. The page is `src/renderer`; `src/tauri/bridge.js` connects it to the shared modules (Jellyfin client, reporting, DLNA) and to the Rust side in `src-tauri`.
 
 ```bash
 npm install
-npm start          # run the app
-npm test           # unit tests for the reporting
+npm start          # run the app (tauri dev)
+npm test           # JavaScript unit tests
+cd src-tauri && cargo test   # Rust unit tests
 npm run dist       # build dist/Tonefin-<version>-portable.exe
 ```
 
-`node dev/mock-jellyfin.js` starts a fake Jellyfin on port 8097 with one album, for trying the app and watching exactly what it reports. `GET /__down?on=1` makes it drop reports to simulate a network failure, and `GET /__log` lists every report. Set `JMP_DATA_DIR` to keep test settings apart from your real ones.
+`node dev/mock-jellyfin.js` starts a fake Jellyfin on port 8097 with one album, for trying the app and watching exactly what it reports. `GET /__down?on=1` makes it drop reports to simulate a network failure, and `GET /__log` lists every report. Set `JMP_DATA_DIR` to keep test settings apart from your real ones, and `TONEFIN_DEBUG_PORT` to open the page to Chrome DevTools.
 
 ---
 
@@ -83,30 +84,31 @@ Tonefin er en lille musikafspiller til Windows, der spiller musik fra en Jellyfi
 
 ### Sådan forbliver rapporteringen pålidelig
 
-Rapporteringen kører i appens hovedproces, som aldrig bliver sat ned i fart, når vinduet er minimeret.
+Tonefin er en Tauri-app (Rust + Microsoft Edge WebView2, cirka 6 MB). Dens side bliver aldrig sat ned i fart, så rapporteringen fortsætter, når vinduet er minimeret.
 
 - `POST /Sessions/Playing`, når et nummer starter, `/Sessions/Playing/Progress` hvert 10. sekund og straks ved pause, genoptagelse, spoling og ændret lydstyrke, og `/Sessions/Playing/Stopped`, når et nummer slutter, springes over, eller appen lukkes
 - En rapport, der fejler, prøves igen ved næste tik. Stop-rapporter, der ikke kunne leveres, sættes i kø og sendes i rækkefølge før alt andet.
-- Efter dvale, oplåsning af skærmen eller når netværket kommer tilbage, rapporterer appen med det samme. Er intet nået igennem i mere end 4 minutter (Jellyfin dropper inaktive sessioner efter cirka 5), annonceres afspilningen igen med en ny `Playing`.
+- Efter dvale, eller når netværket kommer tilbage, rapporterer appen med det samme. Er intet nået igennem i mere end 4 minutter (Jellyfin dropper inaktive sessioner efter cirka 5), annonceres afspilningen igen med en ny `Playing`.
 - Går lydstrømmen i stykker, startes den igen fra samme sted
 - Sidepanelet viser, om rapporteringen virker ("Rapporterer til Jellyfin") eller ej ("Jellyfin svarer ikke – prøver igen"). "Vis log" åbner en logfil.
 
 ### Kør den
 
-Hent `Tonefin-<version>-portable.exe` og start den. Den er ikke kodesigneret, så Windows SmartScreen beder dig måske bekræfte første gang (**Flere oplysninger → Kør alligevel**). Indstillinger, login og log gemmes i mappen `Tonefin-data` ved siden af exe'en, så hele appen kan flyttes eller slettes som én mappe. Kan der ikke skrives i den mappe (fx under Program Files), bruges `%APPDATA%\Tonefin` i stedet.
+Hent `Tonefin-<version>-portable.exe` og start den. Den er ikke kodesigneret, så Windows SmartScreen beder dig måske bekræfte første gang (**Flere oplysninger → Kør alligevel**). Den kræver Microsoft Edge WebView2, som er en del af Windows 11. Indstillinger, log og afspillerens cache gemmes i mappen `Tonefin-data` ved siden af exe'en, så hele appen kan flyttes eller slettes som én mappe; login gemmes i Windows' Credential Manager. Kan der ikke skrives i den mappe (fx under Program Files), bruges `%APPDATA%\Tonefin` i stedet.
 
 ### Udvikling
 
-Kræver Node.js 20 eller nyere.
+Kræver Node.js 20 eller nyere, Rust (`rustup`) og Visual Studio Build Tools med C++. Siden ligger i `src/renderer`; `src/tauri/bridge.js` forbinder den med de fælles moduler (Jellyfin-klient, rapportering, DLNA) og med Rust-delen i `src-tauri`.
 
 ```bash
 npm install
-npm start          # kør appen
-npm test           # unit-tests af rapporteringen
+npm start          # kør appen (tauri dev)
+npm test           # JavaScript-unit-tests
+cd src-tauri && cargo test   # Rust-unit-tests
 npm run dist       # byg dist/Tonefin-<version>-portable.exe
 ```
 
-`node dev/mock-jellyfin.js` starter en falsk Jellyfin på port 8097 med ét album, så du kan prøve appen og se præcis, hvad den rapporterer. `GET /__down?on=1` får den til at droppe rapporter for at simulere netværksfejl, og `GET /__log` viser alle rapporter. Sæt `JMP_DATA_DIR` for at holde test-indstillinger adskilt fra dine rigtige.
+`node dev/mock-jellyfin.js` starter en falsk Jellyfin på port 8097 med ét album, så du kan prøve appen og se præcis, hvad den rapporterer. `GET /__down?on=1` får den til at droppe rapporter for at simulere netværksfejl, og `GET /__log` viser alle rapporter. Sæt `JMP_DATA_DIR` for at holde test-indstillinger adskilt fra dine rigtige, og `TONEFIN_DEBUG_PORT` for at åbne siden for Chrome DevTools.
 
 ---
 

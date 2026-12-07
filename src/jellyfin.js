@@ -53,7 +53,7 @@ class JellyfinClient {
     }
     let res;
     try {
-      res = await this.fetch(url, {
+      res = await this.fetch(url.toString(), {
         method,
         headers: {
           Authorization: this.authHeader(),

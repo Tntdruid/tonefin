@@ -39,9 +39,10 @@ test('"auto" follows the Windows language', () => {
   assert.strictEqual(load('auto').i18n.lang, 'da');
 });
 
-test('every error code thrown by the main process has a text in both languages', () => {
+test('every error code thrown outside the page has a text in both languages', () => {
   const codes = new Set();
-  for (const f of ['main.js', 'jellyfin.js', 'updater.js', 'dlna.js']) {
+  // The bridge, the shared modules and Rust.
+  for (const f of ['tauri/bridge.js', 'jellyfin.js', 'dlna.js', '../src-tauri/src/update.rs', '../src-tauri/src/main.rs']) {
     for (const m of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/\b(E_[A-Z_]+)\b/g)) codes.add(m[1]);
   }
   assert.ok(codes.size >= 8, `found ${codes.size} codes`);

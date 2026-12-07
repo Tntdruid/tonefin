@@ -3,7 +3,6 @@
  * Playing on network players (UPnP/DLNA MediaRenderer): receivers like Denon/Marantz/Yamaha, TVs, speakers.
  * The renderer fetches the stream from Jellyfin itself; Tonefin only sends commands and polls the position.
  */
-const dgram = require('dgram');
 
 const AVT = 'urn:schemas-upnp-org:service:AVTransport:1';
 const RC = 'urn:schemas-upnp-org:service:RenderingControl:1';
@@ -92,35 +91,22 @@ function pickFormat(container, sinkTypes) {
 
 // ---- network ----
 
-function ssdpSearch(timeoutMs = 3000) {
-  return new Promise((resolve) => {
-    const found = new Map();
-    const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-    sock.on('error', () => {});
-    sock.on('message', (msg) => {
-      const text = msg.toString();
-      const loc = (/^LOCATION:\s*(.+)$/im.exec(text) || [])[1];
-      if (loc) found.set(loc.trim(), true);
-    });
-    sock.bind(() => {
-      const m = Buffer.from('M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\n' +
-        'ST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n\r\n');
-      sock.send(m, 1900, '239.255.255.250');
-      setTimeout(() => sock.send(m, 1900, '239.255.255.250'), 500);
-    });
-    setTimeout(() => {
-      try {
-        sock.close();
-      } catch {
-        /* closed */
-      }
-      resolve([...found.keys()]);
-    }, timeoutMs);
-  });
+/**
+ * The network search (SSDP over UDP multicast) is done by the host: Rust in the Tauri app.
+ * useSearch(fn) sets it: fn(timeoutMs) -> Promise<string[]> of description URLs.
+ * useFetch(fn) sets the HTTP function (Tauri's, which has no CORS limits).
+ */
+let searchImpl = async () => [];
+let fetchImpl = (...args) => globalThis.fetch(...args);
+function useSearch(fn) {
+  searchImpl = fn;
+}
+function useFetch(fn) {
+  fetchImpl = fn;
 }
 
 async function soap(controlUrl, serviceType, action, args, timeoutMs = 6000) {
-  const res = await fetch(controlUrl, {
+  const res = await fetchImpl(controlUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/xml; charset="utf-8"', SOAPAction: `"${serviceType}#${action}"` },
     body: soapEnvelope(serviceType, action, args),
@@ -137,7 +123,7 @@ async function soap(controlUrl, serviceType, action, args, timeoutMs = 6000) {
 
 /** Reads a renderer's description: name, model, control URLs and the audio formats it accepts. */
 async function describe(location) {
-  const xml = await (await fetch(location, { signal: AbortSignal.timeout(4000) })).text();
+  const xml = await (await fetchImpl(location, { signal: AbortSignal.timeout(4000) })).text();
   const services = [...xml.matchAll(/<service>([\s\S]*?)<\/service>/g)].map((m) => ({ type: tag(m[1], 'serviceType'), control: tag(m[1], 'controlURL') }));
   const url = (type) => {
     const s = services.find((x) => x.type && x.type.startsWith(type.slice(0, -1)));
@@ -167,7 +153,7 @@ async function describe(location) {
 
 /** extraLocations: description URLs to include even if they don't answer the network search (for testing). */
 async function discover(timeoutMs, extraLocations = []) {
-  const locations = [...new Set([...(await ssdpSearch(timeoutMs)), ...extraLocations])];
+  const locations = [...new Set([...(await searchImpl(timeoutMs).catch(() => [])), ...extraLocations])];
   const devices = await Promise.all(locations.map((l) => describe(l).catch(() => null)));
   const byId = new Map();
   for (const d of devices) if (d && !byId.has(d.id)) byId.set(d.id, d);
@@ -231,4 +217,4 @@ class Renderer {
   }
 }
 
-module.exports = { discover, describe, Renderer, xmlEscape, parseTime, formatTime, soapEnvelope, didl, sinkAudioTypes, pickFormat, tag };
+module.exports = { useSearch, useFetch, discover, describe, Renderer, xmlEscape, parseTime, formatTime, soapEnvelope, didl, sinkAudioTypes, pickFormat, tag };

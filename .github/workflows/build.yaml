@@ -1,7 +1,7 @@
 name: Build
 
-# Builds the portable exe on GitHub (needed for SignPath: it only signs builds it can verify).
-# Signing runs only once the SignPath secrets/variables are set up; until then the unsigned exe is the artifact.
+# Builds and tests the Tauri exe on Windows (Rust + WebView2) for every tag and on demand.
+# Signing with SignPath runs only once the SignPath secrets/variables are set up.
 on:
   push:
     tags: ['v*']
@@ -14,14 +14,30 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
       - run: npm ci
       - run: npm test
-      - run: npm run dist
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --release
+      - run: npx tauri build
+      - name: Name the exe
+        shell: bash
+        run: |
+          version=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          cp src-tauri/target/release/Tonefin.exe "dist/Tonefin-${version}-portable.exe"
+          ls -la dist
       - name: Upload unsigned exe
         id: upload-unsigned
         uses: actions/upload-artifact@v4

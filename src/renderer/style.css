@@ -162,9 +162,14 @@ select:focus { outline: 2px solid var(--accent-2); outline-offset: -1px; }
 /* 0.4.0: our own title bar. Windows draws the min/max/close buttons on the right (titleBarOverlay). */
 body { display: flex; flex-direction: column; }
 .titlebar { height: 36px; flex: none; display: flex; align-items: center; gap: 10px; padding-left: 14px;
-  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px);
-  background: var(--panel); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px;
-  -webkit-app-region: drag; user-select: none; }
+  background: var(--panel); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; user-select: none; }
+.tb-title { flex: 1; }
+/* Window buttons drawn by the page (the window has no Windows frame), in Windows 11's own icon font. */
+.win-buttons { display: flex; height: 100%; margin-left: auto; }
+.win-btn { width: 46px; height: 100%; border: 0; border-radius: 0; background: none; color: var(--muted); padding: 0;
+  font: 10px "Segoe Fluent Icons", "Segoe MDL2 Assets"; }
+.win-btn:hover { background: #ffffff14; color: var(--text); border: 0; }
+.win-btn.close:hover { background: #c42b1c; color: #fff; }
 .titlebar img { width: 16px; height: 16px; }
 .tb-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #login, #app { flex: 1; min-height: 0; height: auto; }

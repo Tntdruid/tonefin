@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="titlebar"><img src="../../assets/icon.png" alt=""><span id="tb-title" class="tb-title">Tonefin</span></header>
+  <header class="titlebar" data-tauri-drag-region><img src="../../assets/icon.png" alt="" data-tauri-drag-region><span id="tb-title" class="tb-title" data-tauri-drag-region>Tonefin</span>
+    <div class="win-buttons"><button id="win-min" class="win-btn" tabindex="-1" data-i18n-title="win.min">&#xE921;</button><button id="win-max" class="win-btn" tabindex="-1" data-i18n-title="win.max">&#xE922;</button><button id="win-close" class="win-btn close" tabindex="-1" data-i18n-title="win.close">&#xE8BB;</button></div></header>
   <section id="login" class="login hidden">
     <form id="login-form" class="login-box">
       <img src="../../assets/icon.png" alt="" class="login-logo">

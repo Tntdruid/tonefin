@@ -2,6 +2,24 @@
 
 🇬🇧 English first, 🇩🇰 dansk nedenunder i hver version.
 
+## 0.7.0
+
+🇬🇧
+- Tonefin is now a Tauri app (Rust + Microsoft Edge WebView2) instead of Electron: the exe is about 6 MB instead of 110 MB, it starts right away (nothing is unpacked to Temp first) and uses much less memory. Self-updates download 6 MB instead of 110 MB.
+- Everything works as before: reporting to Jellyfin (also while minimised), network players, playlists, favourites, Instant Mix, repeat, equal loudness, the taskbar buttons and self-update. Version 0.6 updates itself straight to this version.
+- The title bar, with minimise/maximise/close, is drawn by the app.
+- The login is now kept in Windows Credential Manager. The login from the Electron versions can't be read, so you log in once more (Quick Connect works). Server, user and device id are kept, so Jellyfin sees the same device.
+- The Electron versions' leftovers in `Tonefin-data` are removed. The queue, volume and language start over.
+- Network players you have played on are remembered and asked directly, in case the network search's answers get lost.
+
+🇩🇰
+- Tonefin er nu en Tauri-app (Rust + Microsoft Edge WebView2) i stedet for Electron: exe'en fylder cirka 6 MB i stedet for 110 MB, den starter med det samme (intet pakkes ud i Temp først) og bruger meget mindre hukommelse. Selvopdateringer henter 6 MB i stedet for 110 MB.
+- Alt virker som før: rapportering til Jellyfin (også når vinduet er minimeret), netværksafspillere, playlister, favoritter, Instant Mix, gentag, ens lydstyrke, proceslinje-knapperne og selvopdatering. Version 0.6 opdaterer sig selv direkte til denne version.
+- Titellinjen med minimér/maksimér/luk tegnes af appen.
+- Login gemmes nu i Windows' Credential Manager. Login fra Electron-versionerne kan ikke læses, så du logger ind én gang til (Lyn-forbind virker). Server, bruger og enheds-id bevares, så Jellyfin ser det som samme enhed.
+- Electron-versionernes rester i `Tonefin-data` fjernes. Kø, lydstyrke og sprog starter forfra.
+- Netværksafspillere, du har spillet på, huskes og spørges direkte, hvis netværkssøgningens svar går tabt.
+
 ## 0.6.0
 
 🇬🇧

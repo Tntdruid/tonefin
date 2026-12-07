@@ -83,11 +83,12 @@ http
     if (p === '/__addplaylist') return json(res, playlists.push({ Id: 'pl3', Name: q.name || 'Testkunstner', Type: 'Playlist', MediaType: 'Audio', ImageTags: {} }));
     // Pretend release 9.9.9. With MOCK_ASSET=<path to an exe> it also offers that file for self-update.
     if (p === '/__release') {
-      const rel = { tag_name: 'v9.9.9', html_url: 'https://github.com/Tntdruid/tonefin/releases/tag/v9.9.9', assets: [] };
+      const tag = process.env.MOCK_TAG || '9.9.9';
+      const rel = { tag_name: `v${tag}`, html_url: `https://github.com/Tntdruid/tonefin/releases/tag/v${tag}`, assets: [] };
       if (process.env.MOCK_ASSET) {
         const data = require('fs').readFileSync(process.env.MOCK_ASSET);
         const digest = 'sha256:' + require('crypto').createHash('sha256').update(data).digest('hex');
-        rel.assets.push({ name: 'Tonefin-9.9.9-portable.exe', browser_download_url: `http://localhost:${port}/__asset`, size: data.length, digest });
+        rel.assets.push({ name: `Tonefin-${tag}-portable.exe`, browser_download_url: `http://localhost:${port}/__asset`, size: data.length, digest });
       }
       return json(res, rel);
     }

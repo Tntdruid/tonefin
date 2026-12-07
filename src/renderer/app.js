@@ -1448,6 +1448,21 @@ function languageChanged() {
   }
 }
 
+// Window buttons: the Tauri window has no Windows frame, so the page draws minimise/maximise/close.
+if (window.tonefinWindow) {
+  const w = window.tonefinWindow;
+  $('#win-min').addEventListener('click', () => w.minimize());
+  $('#win-max').addEventListener('click', () => w.toggleMaximize());
+  $('#win-close').addEventListener('click', () => w.close());
+  const paintMax = async () => {
+    $('#win-max').innerHTML = (await w.isMaximized()) ? '&#xE923;' : '&#xE922;';
+  };
+  w.onResized(paintMax);
+  paintMax();
+} else {
+  document.querySelector('.win-buttons').remove();
+}
+
 applyStaticTexts();
 updateTrack();
 

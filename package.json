@@ -1,42 +1,27 @@
 {
   "name": "tonefin",
   "productName": "Tonefin",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Tonefin: a small Windows music player for Jellyfin that always reports playback to the server.",
-  "main": "src/main.js",
   "author": "Tntdruid",
   "license": "MIT",
+  "private": true,
   "type": "commonjs",
   "scripts": {
-    "start": "electron .",
+    "start": "tauri dev",
     "test": "node --test test/*.test.js",
-    "dist": "electron-builder --win portable"
+    "build:web": "node tools/build-web.js",
+    "dist": "tauri build && node tools/name-exe.js"
   },
-  "build": {
-    "appId": "dk.tntdruid.tonefin",
-    "productName": "Tonefin",
-    "files": [
-      "src/**/*",
-      "assets/icon.png",
-      "assets/thumb-*.png",
-      "package.json"
-    ],
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "target": "portable",
-      "icon": "assets/icon.png"
-    },
-    "portable": {
-      "artifactName": "Tonefin-${version}-portable.exe"
-    }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tntdruid/tonefin"
   },
   "devDependencies": {
-    "electron": "45.3.2",
-    "electron-builder": "26.18.0"
-  },
-  "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "^11.0.8"
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.0",
+    "@tauri-apps/plugin-http": "2.10.0",
+    "@tauri-apps/plugin-opener": "2.7.3",
+    "esbuild": "0.28.2"
   }
 }
