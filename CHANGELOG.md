@@ -2,6 +2,16 @@
 
 🇬🇧 English first, 🇩🇰 dansk nedenunder i hver version.
 
+## 0.7.1
+
+🇬🇧
+- The README now says plainly that Tonefin remembers where you were: close it mid-song, and next time the queue is back with the song paused at the same spot
+- The exe is now also built and tested on GitHub for every release (the Tauri build there failed in 0.7.0). The app itself is unchanged.
+
+🇩🇰
+- README siger nu tydeligt, at Tonefin husker, hvor du var: luk den midt i et nummer, og næste gang er køen tilbage med nummeret på pause samme sted
+- Exe'en bygges og testes nu også på GitHub ved hver release (Tauri-byggeriet der fejlede i 0.7.0). Selve appen er uændret.
+
 ## 0.7.0
 
 🇬🇧

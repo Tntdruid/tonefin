@@ -1,6 +1,6 @@
 [package]
 name = "tonefin"
-version = "0.7.0"
+version = "0.7.1"
 description = "A small Windows music player for Jellyfin that always reports playback to the server"
 license = "MIT"
 edition = "2021"

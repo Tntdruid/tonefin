@@ -21,7 +21,8 @@ Tonefin is a small music player for Windows that plays music from a Jellyfin ser
 - Play an album, artist or playlist with a queue: next/previous, pause, seeking, shuffle, "play next" and "add to queue"
 - Album cover and a "now playing" page with the queue
 - Home page with recently added albums and recently and most played songs; albums can be sorted and filtered by genre
-- Repeat (queue or song), and the queue and position are remembered between restarts
+- Remembers where you were: close Tonefin mid-song, and next time the queue is back with the song paused at the same spot
+- Repeat the queue or the current song
 - Equal loudness using Jellyfin's audio normalization, per song or per album
 - Updates itself: downloads the new version from GitHub, checks its SHA-256 and restarts
 - Instant Mix: an endless radio based on a song, album, artist or playlist
@@ -72,7 +73,8 @@ Tonefin er en lille musikafspiller til Windows, der spiller musik fra en Jellyfi
 - Afspil et album, en kunstner eller en playliste med kø: næste/forrige, pause, spoling, bland, "afspil som næste" og "tilføj til kø"
 - Albumcover og en "Spiller nu"-side med køen
 - Forside med senest tilføjede albums og senest og mest afspillede sange; albums kan sorteres og filtreres efter genre
-- Gentag (kø eller nummer), og køen og positionen huskes mellem genstarter
+- Husker, hvor du var: luk Tonefin midt i et nummer, og næste gang er køen tilbage med nummeret på pause samme sted
+- Gentag køen eller det aktuelle nummer
 - Ens lydstyrke med Jellyfins lydstyrkenormalisering, pr. nummer eller pr. album
 - Opdaterer sig selv: henter den nye version fra GitHub, tjekker dens SHA-256 og genstarter
 - Instant Mix: en uendelig radio ud fra en sang, et album, en kunstner eller en playliste
