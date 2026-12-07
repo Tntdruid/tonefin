@@ -27,6 +27,8 @@ jobs:
           workspaces: src-tauri -> target
       - run: npm ci
       - run: npm test
+      # Tauri's generate_context! needs the built page (dist-web), also for the Rust tests.
+      - run: npm run build:web
       - name: Rust tests
         working-directory: src-tauri
         run: cargo test --release
